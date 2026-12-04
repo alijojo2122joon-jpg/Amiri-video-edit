@@ -1,0 +1,36 @@
+name: Windows desktop
+on:
+  push:
+    branches: [desktop/windows]
+    paths: [desktop/**, .github/workflows/windows-desktop.yml, branding/**, app/src/main/assets/fonts/**]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build standalone installer
+        shell: pwsh
+        run: |
+          $compiler = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (!(Test-Path $compiler)) { choco install nsis -y --no-progress }
+          python desktop/windows/build.py --cache "$env:RUNNER_TEMP\wheel-cache" --out "$env:RUNNER_TEMP\desktop-dist" --makensis "$compiler"
+      - name: Install and exercise the packaged Windows editor
+        shell: pwsh
+        run: |
+          $setup = "$env:RUNNER_TEMP\desktop-dist\AmiriCut-Windows-x64-Setup.exe"
+          $process = Start-Process -FilePath $setup -ArgumentList '/S' -PassThru -Wait
+          if ($process.ExitCode -ne 0) { throw "Installation failed" }
+          $runtime = "$env:LOCALAPPDATA\Programs\AmiriCutDesktop\runtime"
+          & "$runtime\python.exe" desktop/windows/smoke.py "$runtime"
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AmiriCut-Windows-x64
+          path: ${{ runner.temp }}/desktop-dist/AmiriCut-Windows-x64-Setup.exe

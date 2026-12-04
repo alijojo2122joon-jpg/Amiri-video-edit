@@ -1,0 +1,11 @@
+Amiri Cut Desktop uses the original Amiri Cut branding and bundled Vazirmatn font.
+Python 3.11.9 embedded runtime — PSF license (LICENSE.txt), https://www.python.org/downloads/release/python-3119/
+Qt / PySide6 and Shiboken 6.8.3 — dynamically loaded libraries. Qt/PySide licensing and source:
+https://download.qt.io/archive/qt/6.8/6.8.3/
+https://code.qt.io/cgit/pyside/pyside-setup.git/tag/?h=v6.8.3
+FFmpeg 7.1, packaged by imageio-ffmpeg 0.6.0. Separate executable used for local rendering.
+https://github.com/imageio/imageio-ffmpeg/tree/v0.6.0
+https://github.com/FFmpeg/FFmpeg/tree/n7.1
+https://www.gyan.dev/ffmpeg/builds/
+Use ffmpeg.exe -buildconf and ffmpeg.exe -L to inspect its build and license information.
+Vazirmatn is distributed under the SIL Open Font License. See Vazirmatn-OFL.txt.
