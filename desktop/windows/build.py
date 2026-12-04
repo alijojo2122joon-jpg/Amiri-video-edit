@@ -107,6 +107,8 @@ def main():
                 "PySide6-Addons==6.8.3",
                 "shiboken6==6.8.3",
                 "imageio-ffmpeg==0.6.0",
+                "numpy==1.26.4",
+                "opencv-python-headless==4.10.0.84",
             ],
             check=True,
         )
@@ -122,7 +124,13 @@ def main():
             continue
         with zipfile.ZipFile(cache / name) as z:
             for n in z.namelist():
-                if needed(n):
+                if (
+                    n.startswith(("cv2/", "numpy/", "numpy.libs/"))
+                    and "/tests/" not in n
+                    and not n.endswith("/")
+                ):
+                    z.extract(n, build)
+                elif needed(n):
                     z.extract(n, build)
                 elif n.endswith(".exe") and "ffmpeg-win-" in n:
                     (build / "ffmpeg.exe").write_bytes(z.read(n))
@@ -135,7 +143,7 @@ def main():
     (build / "qt.conf").write_text(
         "[Paths]\nPrefix=PySide6\nPlugins=plugins\n", encoding="ascii"
     )
-    for n in ("editor.py", "engine.py"):
+    for n in ("editor.py", "engine.py", "roto.py", "roto_panel.py"):
         shutil.copy2(root / "desktop" / n, build / n)
     shutil.copy2(root / "branding/amiri-cut-logo.png", build)
     fonts = root / "app/src/main/assets/fonts"

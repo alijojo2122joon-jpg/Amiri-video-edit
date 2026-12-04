@@ -18,9 +18,9 @@ UninstallIcon "${ICONFILE}"
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
-VIProductVersion 1.0.0.0
+VIProductVersion 1.1.0.0
 VIAddVersionKey "ProductName" "Amiri Cut Desktop"
-VIAddVersionKey "FileVersion" "1.0.0"
+VIAddVersionKey "FileVersion" "1.1.0"
 VIAddVersionKey "FileDescription" "Amiri Cut Desktop Setup"
 VIAddVersionKey "LegalCopyright" "Amiri Cut Desktop contributors"
 Function CheckPlatform
@@ -41,7 +41,7 @@ Section
   CreateShortcut "$SMPROGRAMS\Amiri Cut.lnk" "$INSTDIR\runtime\pythonw.exe" '"$INSTDIR\runtime\editor.py"' "$INSTDIR\runtime\amiri.ico"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\AmiriCutDesktop" "DisplayName" "Amiri Cut Desktop"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\AmiriCutDesktop" "DisplayVersion" "1.0.0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\AmiriCutDesktop" "DisplayVersion" "1.1.0"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\AmiriCutDesktop" "DisplayIcon" "$INSTDIR\runtime\amiri.ico"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\AmiriCutDesktop" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd

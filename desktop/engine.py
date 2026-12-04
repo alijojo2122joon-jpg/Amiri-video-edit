@@ -262,13 +262,50 @@ def segment(p, size, frame, count, tmp, target, still, stop):
                     f"{max(0.15, sec * speed + 0.15):.8f}",
                 ]
             args += ["-threads", "2", "-i", str(path)]
+            use_matte = bool(visual and c.get("roto", {}).get("frames"))
             if visual:
                 zoom = value(c, "scale", 1)
                 sw = max(2, round(w * zoom / 2) * 2)
                 sh = max(2, round(h * zoom / 2) * 2)
-                filters = [
+                timed = [
                     f"setpts=(PTS-STARTPTS)/{speed}",
                     f"fps={fps}:start_time=0:round=near",
+                ]
+                video_in = f"[{idx}:v:0]"
+                if use_matte:
+                    from roto import write_sequence
+
+                    source_us = c["sourceInUs"] + max(0, now - c["startUs"]) * speed
+                    path = tmp / f"matte-{idx}.pngs"
+                    write_sequence(
+                        c["roto"], source_us, US * speed / fps, count, path, stop
+                    )
+                    args += [
+                        "-f",
+                        "image2pipe",
+                        "-c:v",
+                        "png",
+                        "-framerate",
+                        str(fps),
+                        "-i",
+                        str(path),
+                    ]
+                    graph.append(
+                        video_in + ",".join(timed) + f",format=rgba[timed{idx}]"
+                    )
+                    graph.append(
+                        f"[{idx + 1}:v][timed{idx}]scale2ref=w=iw:h=ih[mask{idx}][picture{idx}]"
+                    )
+                    graph.append(f"[picture{idx}]split[colors{idx}][original{idx}]")
+                    graph.append(f"[original{idx}]alphaextract[originalpha{idx}]")
+                    graph.append(f"[mask{idx}]format=gray[gray{idx}]")
+                    graph.append(
+                        f"[originalpha{idx}][gray{idx}]blend=all_mode=multiply[alpha{idx}]"
+                    )
+                    graph.append(f"[colors{idx}][alpha{idx}]alphamerge[cutout{idx}]")
+                    timed = []
+                    video_in = f"[cutout{idx}]"
+                filters = timed + [
                     f"scale={sw}:{sh}:force_original_aspect_ratio=decrease:force_divisible_by=2",
                     "setsar=1",
                 ]
@@ -289,7 +326,7 @@ def segment(p, size, frame, count, tmp, target, still, stop):
                     filters.append(
                         f"rotate={rot}*PI/180:ow=rotw({rot}*PI/180):oh=roth({rot}*PI/180):c=none"
                     )
-                graph.append(f"[{idx}:v:0]" + ",".join(filters) + f"[v{idx}]")
+                graph.append(video_in + ",".join(filters) + f"[v{idx}]")
                 graph.append(
                     f"[base{base}][v{idx}]overlay=x=(W-w)/2+W*{value(c, 'px', 0)}:y=(H-h)/2+H*{value(c, 'py', 0)}:eof_action=repeat[base{base + 1}]"
                 )
@@ -304,7 +341,7 @@ def segment(p, size, frame, count, tmp, target, still, stop):
                 ]
                 graph.append(f"[{idx}:a:0]" + ",".join(filters) + f"[a{idx}]")
                 aud.append(f"[a{idx}]")
-            idx += 1
+            idx += 2 if use_matte else 1
     if not still:
         graph.append(f"anullsrc=r=48000:cl=stereo:d={sec:.8f}[silence]")
         graph.append(

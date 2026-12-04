@@ -9,3 +9,8 @@ https://github.com/FFmpeg/FFmpeg/tree/n7.1
 https://www.gyan.dev/ffmpeg/builds/
 Use ffmpeg.exe -buildconf and ffmpeg.exe -L to inspect its build and license information.
 Vazirmatn is distributed under the SIL Open Font License. See Vazirmatn-OFL.txt.
+
+NumPy 1.26.4 (BSD-3-Clause), OpenCV 4.10.0 / opencv-python-headless 4.10.0.84 (Apache-2.0 / MIT). Bundled license notices are included alongside the runtime.
+https://github.com/numpy/numpy/tree/v1.26.4
+https://github.com/opencv/opencv/tree/4.10.0
+https://github.com/opencv/opencv-python/tree/84

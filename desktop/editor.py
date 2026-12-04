@@ -341,6 +341,8 @@ class Editor(QMainWindow):
         self.clipname = QLabel("Select a clip")
         self.clipname.setWordWrap(True)
         form.addRow(self.clipname)
+        self.roto_b = button("Roto Brush & Refine Edge…", self.edit_roto)
+        form.addRow(self.roto_b)
         self.fields = {}
         for key, name, low, hi, step in [
             ("startUs", "Timeline start · s", 0, 86400, 0.1),
@@ -464,6 +466,8 @@ class Editor(QMainWindow):
         )
         c = self.current()
         self.clipname.setText(c["name"] if c else "Select a clip")
+        asset = e.asset_for(self.p, c) if c else None
+        self.roto_b.setEnabled(bool(asset and asset["type"] in ("VIDEO", "IMAGE")))
         for key, w in self.fields.items():
             w.setEnabled(bool(c))
             if c:
@@ -766,6 +770,30 @@ class Editor(QMainWindow):
         self.sel = c["id"]
         self.pos = start
         self.commit(before)
+
+    def edit_roto(self):
+        c = self.current()
+        asset = e.asset_for(self.p, c) if c else None
+        if not asset or asset["type"] not in ("VIDEO", "IMAGE"):
+            return
+        self.stop()
+        try:
+            from roto_panel import RotoPanel
+
+            source = c["sourceInUs"] + max(0, self.pos - c["startUs"]) * c.get(
+                "speed", 1
+            )
+            panel = RotoPanel(self, asset, c, self.p["settings"]["fps"], source)
+            if panel.exec() and panel.result_roto != c.get("roto"):
+                before = self.snapshot()
+                if panel.result_roto is None:
+                    c.pop("roto", None)
+                else:
+                    c["roto"] = panel.result_roto
+                self.commit(before)
+        except Exception as ex:
+            self.warn(ex)
+        self.refresh()
 
     def edit_title(self):
         c = self.current()

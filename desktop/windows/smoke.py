@@ -113,6 +113,12 @@ def check(runtime):
         loop.exec()
         win.player.stop()
         assert times, "Qt player did not advance: " + win.player.errorString()
+        import runpy
+
+        check_roto = runpy.run_path(str(Path(__file__).with_name("roto_smoke.py")))[
+            "check_roto"
+        ]
+        check_roto(win, td)
         win.dirty = False
         win.close()
         print(
