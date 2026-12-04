@@ -35,7 +35,8 @@ Function Launch
 FunctionEnd
 Section
   SetOutPath "$INSTDIR\runtime"
-  File /r "${PAYLOAD}/*"
+  !cd "${PAYLOAD}"
+  File /r "*"
   CreateShortcut "$DESKTOP\Amiri Cut.lnk" "$INSTDIR\runtime\pythonw.exe" '"$INSTDIR\runtime\editor.py"' "$INSTDIR\runtime\amiri.ico"
   CreateShortcut "$SMPROGRAMS\Amiri Cut.lnk" "$INSTDIR\runtime\pythonw.exe" '"$INSTDIR\runtime\editor.py"' "$INSTDIR\runtime\amiri.ico"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
