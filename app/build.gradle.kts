@@ -13,8 +13,8 @@ android {
         applicationId = "com.amiri.cut"
         minSdk = 29
         targetSdk = 35
-        versionCode = 22
-        versionName = "1.1.0"
+        versionCode = 23
+        versionName = "1.2.0-ninja"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Phones (arm64) and the emulator used for automatic tests (x86_64).
     }

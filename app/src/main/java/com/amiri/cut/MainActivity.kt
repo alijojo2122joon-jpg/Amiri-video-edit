@@ -12,6 +12,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
@@ -87,6 +88,14 @@ private fun AppNavigation(app: AmiriCutApp, splash: Boolean, demoScreen: String?
     fun push(s: Screen) { stack.add(s) }
     fun pop() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     fun replace(s: Screen) { stack.removeAt(stack.lastIndex); stack.add(s) }
+    val ninjaId by com.amiri.cut.ninja.NinjaEditInbox.projectId.collectAsState()
+    LaunchedEffect(ninjaId) {
+        val id = ninjaId ?: return@LaunchedEffect
+        if (stack.last() == Screen.Splash) replace(Screen.Home)
+        if ((stack.lastOrNull() as? Screen.Editor)?.projectId != id) push(Screen.Editor(id))
+        com.amiri.cut.ninja.NinjaEditInbox.consume(id)
+    }
+
 
     // CI screenshot harness: jump straight to the requested screen with demo content
     // (nothing is shown until the demo data exists, so Home lists the seeded projects).
