@@ -42,6 +42,7 @@ class ProjectRepository(context: Context) {
     private fun autosaveFile(id: String) = File(dir(id), "autosave.json")
     private fun lockFile(id: String) = File(dir(id), "session.lock")
     fun thumbFile(id: String) = File(dir(id), "thumb.jpg")
+    fun importedMediaDir(id: String): File = File(dir(id), "imports").apply { mkdirs() }
 
     private fun writeAtomic(target: File, bytes: ByteArray) {
         target.parentFile?.mkdirs()

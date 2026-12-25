@@ -143,3 +143,9 @@ Source media are referenced by persisted SAF URIs and are **never modified**. Ba
 - Preview shows the **top-most** visible visual clip; multi-layer compositing (blending V1–V4/Overlay together) arrives with the GPU pipeline in Stage 7.
 - Switching between clips of *different* source files has a short decoder warm-up (≈ 100–300 ms). Stage 12 adds a pre-roll second player.
 - Performance mode currently affects thumbnail workers/density only; preview quality and proxies follow in Stages 7/12.
+
+
+## Ninja assistant bridge (experimental, v1.2)
+
+An authenticated, explicit Android activity contract lets the owner's Ninja assistant send a single selected video and a bounded non-destructive edit plan to Amiri Cut. The companion must be signed by the expected Ninja certificate and launch `com.amiri.cut.ninja.NinjaEditActivity` for result, with action `com.amiri.cut.action.NINJA_EDIT`, a read-granted content URI, and extras: `start_us`, `end_us` (-1 for end of source), `speed` (0.25–4), `mute`, `look` (one of the existing ColorLooks), `title` (optional first 3 seconds), `export` (optional user-selected MP4 output).
+The video is copied into a newly created private project. Real timeline, color and text operations are applied, and the editor opens the result. An optional MP4 export uses the existing render queue after the user chooses an output file. No network permission, screen accessibility, arbitrary code, background monitoring, or modification of the original video is introduced.
