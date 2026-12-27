@@ -44,12 +44,17 @@ class ProjectRepository(context: Context) {
     fun thumbFile(id: String) = File(dir(id), "thumb.jpg")
 
     private fun writeAtomic(target: File, bytes: ByteArray) {
-        target.parentFile?.mkdirs()
-        val tmp = File(target.parentFile, target.name + ".tmp")
-        tmp.outputStream().use { it.write(bytes); it.fd.sync() }
-        if (!tmp.renameTo(target)) {
-            target.delete()
-            tmp.renameTo(target)
+        val dir = requireNotNull(target.parentFile)
+        dir.mkdirs()
+        val tmp = File.createTempFile("save-", ".tmp", dir)
+        try {
+            tmp.outputStream().use { it.write(bytes); it.fd.sync() }
+            // Same-directory atomic replacement. Never unlink a good save on failure.
+            java.nio.file.Files.move(tmp.toPath(), target.toPath(),
+                java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            tmp.delete()
         }
     }
 
