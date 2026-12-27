@@ -168,45 +168,73 @@ class EditorController(
     }
 
     /** Saves the project explicitly, writes the cover and releases players. Safe to call once. */
-    suspend fun saveAndClose() {
-        if (closed) return
-        closed = true
-        withContext(NonCancellable) {
+    private val saveMutex = Mutex()
+
+    suspend fun saveAndClose(): Boolean = withContext(NonCancellable) {
+        saveMutex.withLock {
+            if (closed) return@withLock true
             engine.pause()
             val p = project
             if (p != null) {
                 val final = p.copy(playheadUs = engine.position.value)
-                app.projects.save(final)
+                if (!persist(final, automatic = false)) return@withLock false
                 writeCover(final)
+                if (project !== p) {
+                    toast = Toast("Project changed while saving. Please close again.")
+                    return@withLock false
+                }
             }
+            closed = true
             app.projects.markClosed(projectId)
             engine.release()
+            true
         }
     }
 
-    /** Saves, releases everything, then calls [onDone] on the main thread. Idempotent. */
     fun close(onDone: () -> Unit = {}) {
         if (closing) return
         closing = true
         app.appScope.launch {
-            saveAndClose()
+            if (!saveAndClose()) {
+                closing = false
+                return@launch
+            }
             scope.cancel()
             onDone()
         }
     }
 
+    private suspend fun persist(snapshot: Project, automatic: Boolean): Boolean {
+        try {
+            if (automatic) app.projects.autosave(snapshot) else app.projects.save(snapshot)
+            return true
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            dirty = true
+            toast = Toast(if (automatic) "Autosave failed. Check storage." else "Save failed. Check storage and retry.")
+            return false
+        }
+    }
+
     suspend fun saveNow() {
-        val p = project ?: return
-        app.projects.save(p.copy(playheadUs = engine.position.value))
-        dirty = false
-        writeCover(p)
-        toast = Toast("Saved")
+        saveMutex.withLock {
+            if (closed || closing) return
+            val p = project ?: return
+            if (!persist(p.copy(playheadUs = engine.position.value), automatic = false)) return
+            dirty = project !== p
+            if (!dirty) toast = Toast("Saved")
+            writeCover(p)
+        }
     }
 
     private suspend fun autosaveNow() {
-        val p = project ?: return
-        app.projects.autosave(p.copy(playheadUs = engine.position.value))
-        dirty = false
+        saveMutex.withLock {
+            if (closed || !dirty) return
+            val p = project ?: return
+            if (persist(p.copy(playheadUs = engine.position.value), automatic = true)) {
+                dirty = project !== p
+            }
+        }
     }
 
     private fun scheduleAutosave() {
@@ -219,7 +247,12 @@ class EditorController(
     }
 
     private suspend fun writeCover(p: Project) {
-        withContext(Dispatchers.IO) { writeCoverBlocking(p) }
+        try {
+            withContext(Dispatchers.IO) { writeCoverBlocking(p) }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            // A missing thumbnail must not block closing a saved project.
+        }
     }
 
     private suspend fun writeCoverBlocking(p: Project) {
