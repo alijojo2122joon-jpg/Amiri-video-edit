@@ -1,5 +1,6 @@
 package com.amiri.cut.ui.editor
 
+import androidx.compose.foundation.combinedClickable
 import android.content.res.Configuration
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -350,6 +351,33 @@ private fun CheckItem(label: String, checked: Boolean, onClick: () -> Unit) {
 
 // ───────────────────────────── playback row ─────────────────────────────
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun FrameNavigationButton(c: EditorController, forward: Boolean) {
+    val view = LocalView.current
+    val direction = if (forward) "Next" else "Previous"
+    Box(
+        Modifier.size(34.dp).clip(CircleShape).combinedClickable(
+            onLongClickLabel = "$direction cut or marker",
+            onLongClick = {
+                if (forward) c.jumpNextEdit() else c.jumpPrevEdit()
+            },
+            onClick = {
+                c.engine.stepFrames(if (forward) 1 else -1)
+                Haptics.tick(view)
+            },
+        ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            if (forward) Icons.Outlined.ChevronRight else Icons.Outlined.ChevronLeft,
+            "$direction frame",
+            tint = Amiri.TextSecondary,
+            modifier = Modifier.size(22.dp),
+        )
+    }
+}
+
 @Composable
 private fun PlaybackBar(c: EditorController) {
     val p = c.project ?: return
@@ -363,7 +391,7 @@ private fun PlaybackBar(c: EditorController) {
             Text(" / " + FrameTime.shortClock(p.durationUs), color = Amiri.TextTertiary, style = MonoStyle, fontSize = 12.sp)
         }
         Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
-            RoundIcon(Icons.Outlined.ChevronLeft, "Previous frame", size = 34, tint = Amiri.TextSecondary) { c.engine.stepFrames(-1); Haptics.tick(view) }
+            FrameNavigationButton(c, forward = false)
             val src = remember { MutableInteractionSource() }
             Box(
                 Modifier.padding(horizontal = 6.dp).size(44.dp).pressScale(src, 0.88f).clip(CircleShape).background(Color.White)
@@ -372,7 +400,7 @@ private fun PlaybackBar(c: EditorController) {
             ) {
                 Icon(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (playing) "Pause" else "Play", tint = Color.Black, modifier = Modifier.size(28.dp))
             }
-            RoundIcon(Icons.Outlined.ChevronRight, "Next frame", size = 34, tint = Amiri.TextSecondary) { c.engine.stepFrames(1); Haptics.tick(view) }
+            FrameNavigationButton(c, forward = true)
         }
         Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
             if (c.selectedClipId != null) {
