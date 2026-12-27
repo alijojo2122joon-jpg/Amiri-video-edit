@@ -292,7 +292,7 @@ private fun TopBar(c: EditorController, onBack: () -> Unit) {
             com.amiri.cut.ui.common.DiscButton(Icons.Outlined.MoreHoriz, "Project menu", size = 38) { menu = true }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, containerColor = Amiri.SurfaceHigh, shape = RoundedCornerShape(18.dp)) {
                 DropdownMenuItem(text = { Text("Rename project") }, leadingIcon = { Icon(Icons.Outlined.DriveFileRenameOutline, null) }, onClick = { menu = false; rename = true })
-                DropdownMenuItem(text = { Text("Save now") }, leadingIcon = { Icon(Icons.Outlined.Save, null) }, onClick = { menu = false; scope.launch { c.saveNow(); c.toast = Toast("Saved") } })
+                DropdownMenuItem(text = { Text("Save now") }, leadingIcon = { Icon(Icons.Outlined.Save, null) }, onClick = { menu = false; scope.launch { c.saveNow() } })
                 DropdownMenuItem(text = { Text("Media in this project") }, leadingIcon = { Icon(Icons.Outlined.PermMedia, null) }, onClick = { menu = false; c.activeTool = EditorTool.MEDIA })
                 HorizontalDivider(color = Amiri.Line)
                 CheckItem("Grid (thirds)", c.showGrid) { c.showGrid = !c.showGrid }
